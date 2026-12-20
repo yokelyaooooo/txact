@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "txact"
+version = "0.2.0"
+description = "Transactional Speculative Execution Runtime for LLM Agents — Branch, Verify, Distill."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "TxAct Contributors" }]
+keywords = ["llm", "agents", "mvcc", "speculative-execution", "dpo", "mcp", "coding-agent"]
+dependencies = []
+
+[project.optional-dependencies]
+tui = ["rich>=13.0"]
+
+[project.scripts]
+txact = "txact.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["txact*"]
+
+[tool.setuptools.package-data]
+txact = ["gui/static/*.html"]
