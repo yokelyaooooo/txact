@@ -1,4 +1,4 @@
-"""Tests for MCP reversible plugin registry and TxBench."""
+"""Tests for MCP reversible plugin registry and 10-task TxBench v0.4."""
 
 from __future__ import annotations
 
@@ -29,15 +29,15 @@ class TestMCPAndBench(unittest.TestCase):
         self.assertTrue(reg.unload_plugin("fs_tools"))
         self.assertEqual(len(reg.list_tools()), 0)
 
-    def test_txbench_runs_and_compares_modes(self) -> None:
-        res = run_benchmark(iterations=3)
-        self.assertEqual(res["iterations"], 3)
-        self.assertEqual(len(res["rows"]), 2)
+    def test_txbench_10_tasks_runs_and_compares_modes(self) -> None:
+        res = run_benchmark(iterations=1)
+        self.assertEqual(res["num_tasks"], 10)
+        self.assertEqual(len(res["scenarios"]), 10)
         linear, tx = res["rows"][0], res["rows"][1]
-        self.assertFalse(linear["passed"])
-        self.assertTrue(tx["passed"])
+        self.assertEqual(linear["success_rate"], 0.0)
+        self.assertEqual(tx["success_rate"], 1.0)
         self.assertEqual(tx["hallucination_escape_rate"], 0.0)
-        self.assertGreater(tx["contrastive_pairs"], 0)
+        self.assertEqual(tx["contrastive_pairs"], 20)
 
 
 if __name__ == "__main__":

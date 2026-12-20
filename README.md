@@ -1,118 +1,67 @@
-<p align="center">
-  <img src="docs/assets/hero-banner.svg" alt="TxAct — Git for Agent Execution" width="100%" />
-</p>
+<div align="center">
 
-<p align="center">
-  <b>English</b> | <a href="README_ZH.md">中文文档</a>
-</p>
+<img src="docs/assets/hero-banner.svg" alt="TxAct Banner" width="100%"/>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" /></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB.svg" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/dependencies-zero%20runtime-10b981.svg" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/tests-10%2F10%20passing-10b981.svg" alt="Tests Passing" />
-</p>
+# TxAct v0.6 — Transactional Speculative Execution Runtime for LLM Agents
 
-**TxAct** (*Transactional Speculative Execution Runtime*) replaces linear, irreversible `ReAct` loops with an **MVCC Causal Transaction Graph** — branch speculatively in isolated Copy-on-Write snapshots, verify every mutation through deterministic 3-tier contracts, keep aborted context out of your prompt cache, and automatically export `(chosen, rejected)` pairs for local LoRA / DPO distillation.
+**Branch, Verify, Commit or Rollback with Zero Residue — plus Auto-DPO Distillation.**
 
-> **Why developers star TxAct:** one syntax error or leaked secret in a linear agent loop poisons the context window and thrashes prefix caching. TxAct rolls failed branches back in `O(1)` pointer time with **0.0% hallucination escape** and **93.75% prefix cache hit rate**.
+[![CI](https://github.com/yokelyaooooo/txact/actions/workflows/ci.yml/badge.svg)](https://github.com/yokelyaooooo/txact/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![Rust Workspace](https://img.shields.io/badge/rust-txact--rs%20(ratatui)-orange.svg)](txact-rs/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
+[![Zero Runtime Deps](https://img.shields.io/badge/python%20deps-zero-brightgreen.svg)](pyproject.toml)
 
----
+[中文文档 (README_ZH.md)](README_ZH.md) · [Benchmarks](docs/BENCHMARKS.md) · [Launch Kit](docs/LAUNCH_KIT.md) · [Changelog](CHANGELOG.md)
 
-## Live Demo (Speculative Race · Rollback · DPO Export)
+</div>
 
-<p align="center">
-  <img src="docs/assets/txact-demo.gif" alt="TxAct animated TUI/DAG demo" width="96%" />
-</p>
+<img src="docs/assets/v06-architecture.png" alt="TxAct v0.6 Production Architecture" width="100%"/>
 
-<sub>High-resolution video version: <a href="docs/assets/txact-demo.mp4"><code>docs/assets/txact-demo.mp4</code></a></sub>
+## What's New in v0.6
 
----
+- **Real Git Worktree MVCC (`txact/core/worktree.py`)**: Isolated per-branch `git worktree` snapshots with parallel conflict detection, atomic commit on gate pass, zero-residue rollback on gate fail, and automatic in-memory Copy-on-Write fallback in non-Git directories.
+- **Event-Driven ReAct-Tx Loop (`txact/core/agent_loop.py`)**: Unified tool runner (`read`, `write`, `patch`, `grep`, `glob`, `shell`, `git`, `repo_map`), `ask`/`auto`/`deny` permission sandbox, auto `/compact`, and thread-safe `EventBus` streaming SSE events to Web GUI & TUI.
+- **Dual-Stack CI & One-Command Setup**: Python `3.10–3.12` matrix + Rust `txact-rs` (`cargo check` / `cargo test`), `scripts/install.sh`, and `Makefile`.
+- **Rust + Ratatui Workbench (`txact-rs/`)**: `txact-core` (`Arc<str>` CoW MVCC, Rayon parallel branches) + `txact-tui` (Tokyo Night 3-pane workbench with Command Palette).
 
-## 10-Second Zero-Dependency Quickstart
+## Quickstart
 
 ```bash
-git clone https://github.com/yokelyaooooo/txact.git
-cd txact
+# 1. One-command install & self-check
+bash scripts/install.sh
 
-# 1. Run 3-branch speculative auth-fix demo (offline, no GPU or API key needed)
-python3 -m txact demo
+# 2. Run real Git Worktree end-to-end sample fix demo
+txact run --sample-fix
 
-# 2. Launch interactive curses TUI (use --headless in CI / non-TTY)
-python3 -m txact tui
+# 3. Launch dark/light Web GUI Studio (Cmd/Ctrl+K palette, SVG DAG, Diff viewer)
+make gui
 
-# 3. Open local Web GUI (dark/light DAG visualizer, REST/SSE API, backend switcher)
-python3 -m txact gui --port 8765
+# 4. Run all 26 unit & Git integration tests
+make test
 
-# 4. Reproduce TxBench comparison & export DPO JSONL traces
-python3 -m txact bench --iterations 5
-python3 -m txact export-dpo --out txact_dpo_traces.jsonl
+# 5. Optional: Build native Rust + Ratatui TUI
+cd txact-rs && cargo build --release && cargo run -p txact-tui
 ```
 
-Run the full test suite:
+## Studio Web GUI & TUI Previews
 
-```bash
-python3 -m unittest discover -s tests -v
-```
+| Web GUI Studio (Dark/Light, `Cmd/Ctrl+K`, Diff & DAG) | Ratatui TUI (Tokyo Night 3-Pane Workbench) |
+| :---: | :---: |
+| <img src="docs/assets/gui-preview.png" alt="Web GUI Studio" width="100%"/> | <img src="docs/assets/tui-preview.png" alt="Ratatui TUI" width="100%"/> |
 
----
+## TxBench (10 Reproducible Tasks)
 
-## Architecture
+| Execution Mode | Success Rate | Prefix Cache Hit | Hallucination Escape Rate | Rollback Cost | DPO Pairs |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Linear ReAct (1-branch) | `0.0%` (0/10) | `63.75%` | `100.0%` | `$0.0000` | `0` |
+| **TxAct v0.6 (3-branch CoW)** | **`100.0%` (10/10)** | **`93.75%`** | **`0.0%`** | **`$0.0011`** | **`20`** |
 
-<p align="center">
-  <img src="docs/assets/architecture.svg" alt="TxAct Architecture Diagram" width="100%" />
-</p>
+## Key Commands (`Makefile`)
 
-| Module | Responsibility |
-| --- | --- |
-| `txact/core/state.py` | Immutable multi-file CoW `StateSnapshot`, deterministic `three_way_merge`, and `GitWorktreeAdapter` |
-| `txact/core/graph.py` | Append-only MVCC `CausalGraph`, `O(1)` rollback, and clean prefix-cache projection |
-| `txact/core/contracts.py` | 3-tier gate: Syntax/AST, Runtime/Tests, and Policy/Security + rollback cost model |
-| `txact/core/router.py` | `HybridRouter` with OpenAI-compatible HTTP client (vLLM `4×RTX 4090`, Ollama, Cloud) + Offline Mock |
-| `txact/core/mcp.py` | Reversible MCP tool & plugin registry (clean register/unload lifecycle) |
-| `txact/core/distill.py` | Zero-label `(chosen, rejected)` contrastive JSONL exporter for DPO / SmartAD LoRA |
-| `txact/tui.py` | Zero-dependency `curses` interactive TUI with automatic headless snapshot fallback |
-| `txact/gui/` | `ThreadingHTTPServer` REST/SSE backend + dark/light SVG DAG web dashboard |
-
----
-
-## TxBench Results
-
-<p align="center">
-  <img src="docs/assets/benchmark.png" alt="TxBench Comparison Chart" width="96%" />
-</p>
-
-| Mode | Passed (5 runs) | Prefix Cache Hit | Hallucination Escape Rate | Contrastive Pairs |
-| --- | :---: | :---: | :---: | :---: |
-| Linear ReAct (1-branch) | 0 / 5 | 63.75% | 100.0% | 0 |
-| **TxAct v0.3 (3-branch CoW)** | **5 / 5** | **93.75%** | **0.0%** | **10** |
-
----
-
-## How TxAct Compares
-
-| Dimension | Codex CLI / OpenCode | Orca ADE | Claude Code | **TxAct** |
-| --- | --- | --- | --- | --- |
-| Execution Model | Linear loop + `/undo` | Parallel Git worktrees | Linear loop + subagents | **MVCC Causal Transaction Graph** |
-| Rollback Semantics | Manual post-hoc undo | Manual diff discard | Prompt recovery | **Gate-triggered `O(1)` atomic abort** |
-| Prompt Cache Hygiene | Single session prefix | Separate sessions | Explicit breakpoints | **Only committed Δ enters prefix** |
-| Hybrid Model Routing | User-selected model | Manual fan-out | Single vendor family | **Local GPU speculative → cloud escalation** |
-| Self-Evolution Loop | None built-in | None built-in | Auto memory notes | **Auto `(win, lose)` DPO/LoRA export** |
-
----
-
-## Roadmap
-
-- [x] **v0.1** — Minimal MVCC graph, deterministic contracts, contrastive JSONL export
-- [x] **v0.2** — 3-way merge, Git Worktree adapter, 3-tier gates, MCP registry, TUI, REST/SSE GUI, TxBench
-- [x] **v0.3** — Visual README assets (Hero, Architecture SVG, TxBench chart, GIF & MP4 demos)
-- [ ] **v0.4** — Native Git Worktree execution runner + Unsloth/PEFT LoRA auto-distill script (`4×RTX 4090`)
-- [ ] **v0.5** — MCP bridge plugins for OpenCode / Claude Code / Codex CLI & public `TxBench` leaderboard
-
-## Contributing & Security
-
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
-- Report vulnerabilities privately per [SECURITY.md](SECURITY.md).
-- Licensed under [Apache-2.0](LICENSE).
-
-<sub>If TxAct saves your context window or local GPU budget, consider giving it a ⭐ on GitHub!</sub>
+- `make test` — Run all 26 Python unit & Git Worktree integration tests
+- `make run-sample` — Run built-in end-to-end temporary Git repo bug-fix demo
+- `make gui` — Launch local Studio Web GUI (`http://127.0.0.1:8765`)
+- `make tui` — Launch Python `curses` terminal UI
+- `make bench` — Run 10-task TxBench suite
+- `make rust` — Run `cargo check` and `cargo test` inside `txact-rs/`

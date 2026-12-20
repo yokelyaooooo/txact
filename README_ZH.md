@@ -1,99 +1,67 @@
-<p align="center">
-  <img src="docs/assets/hero-banner.svg" alt="TxAct — Git for Agent Execution" width="100%" />
-</p>
+<div align="center">
 
-<p align="center">
-  <a href="README.md">English</a> | <b>中文文档</b>
-</p>
+<img src="docs/assets/hero-banner.svg" alt="TxAct Banner" width="100%"/>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" /></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB.svg" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/dependencies-zero%20runtime-10b981.svg" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/tests-10%2F10%20passing-10b981.svg" alt="Tests Passing" />
-</p>
+# TxAct v0.6 — 面向 LLM Agent 的事务级推测执行运行时
 
-**TxAct**（*Transactional Speculative Execution Runtime*）用 **MVCC 因果事务图** 替代传统的线性不可逆 `ReAct` 循环：在隔离的 Copy-on-Write 快照中并发推测分支，通过三层确定性契约门禁拦截错误与密钥泄露，确保失败分支绝不污染 Prefix Cache，并自动导出零标注 `(chosen, rejected)` 对比样本供本地 LoRA / DPO 蒸馏微调。
+**分支推测、三层契约门禁、原子提交或零残留回滚 —— 自动导出 DPO 对比样本。**
 
----
+[![CI](https://github.com/yokelyaooooo/txact/actions/workflows/ci.yml/badge.svg)](https://github.com/yokelyaooooo/txact/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![Rust Workspace](https://img.shields.io/badge/rust-txact--rs%20(ratatui)-orange.svg)](txact-rs/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
+[![Zero Runtime Deps](https://img.shields.io/badge/python%20deps-zero-brightgreen.svg)](pyproject.toml)
 
-## 演示动画（分支竞速 · 门禁回滚 · DPO 导出）
+[English README](README.md) · [基准评测](docs/BENCHMARKS.md) · [首发文案包](docs/LAUNCH_KIT.md) · [更新日志](CHANGELOG.md)
 
-<p align="center">
-  <img src="docs/assets/txact-demo.gif" alt="TxAct 终端 DAG 动态演示" width="96%" />
-</p>
+</div>
 
-<sub>高清短视频版本：<a href="docs/assets/txact-demo.mp4"><code>docs/assets/txact-demo.mp4</code></a></sub>
+<img src="docs/assets/v06-architecture.png" alt="TxAct v0.6 Production Architecture" width="100%"/>
 
----
+## v0.6 核心升级
 
-## 10 秒零依赖快速上手
+- **真实 Git Worktree 隔离引擎（`txact/core/worktree.py`）**：按事务分支创建/复用轻量级 `git worktree`，支持多分支冲突检测、通过门禁原子提交、失败零残留回滚；非 Git 目录自动无缝退回内存 CoW 快照。
+- **端到端 ReAct-Tx 事件循环（`txact/core/agent_loop.py`）**：统一集成 `read/write/patch/grep/glob/shell/git/repo_map` 工具、`ask/auto/deny` 权限沙箱、`/compact` 自动压缩与线程安全 `EventBus`（SSE 推流至 Web GUI 与 TUI）。
+- **双栈 CI/CD 与一键安装**：`.github/workflows/ci.yml` 同时覆盖 Python `3.10–3.12` 矩阵与 Rust `txact-rs`（`cargo check`/`cargo test`），新增 `scripts/install.sh` 与 `Makefile`。
+- **Rust + Ratatui 工作台（`txact-rs/`）**：`txact-core`（`Arc<str>` CoW MVCC + Rayon 并行推测）与 `txact-tui`（Tokyo Night 三栏终端界面 + Command Palette）。
+
+## 快速开始
 
 ```bash
-git clone https://github.com/yokelyaooooo/txact.git
-cd txact
+# 1. 一键安装与环境自检
+bash scripts/install.sh
 
-# 1. 运行 3 分支推测修复演示（完全离线，无需 GPU 或 API Key）
-python3 -m txact demo
+# 2. 运行真实 Git Worktree 端到端自动修复演示
+txact run --sample-fix
 
-# 2. 启动零依赖 curses 交互式终端界面（CI / 非 TTY 加 --headless）
-python3 -m txact tui
+# 3. 启动深浅色三栏 Web GUI Studio（Cmd/Ctrl+K 命令面板、SVG DAG、Diff 视图）
+make gui
 
-# 3. 启动本地 Web GUI（深浅色 SVG DAG 可视化 + REST/SSE API）
-python3 -m txact gui --port 8765
+# 4. 运行全部 26 项单元与真实 Git 集成测试
+make test
 
-# 4. 复现 TxBench 基准测试并导出 DPO JSONL 训练数据
-python3 -m txact bench --iterations 5
-python3 -m txact export-dpo --out txact_dpo_traces.jsonl
+# 5. 可选：本地编译原生 Rust + Ratatui TUI
+cd txact-rs && cargo build --release && cargo run -p txact-tui
 ```
 
-运行全部单元测试与集成测试：
+## 界面预览
 
-```bash
-python3 -m unittest discover -s tests -v
-```
+| Web GUI Studio（深浅色、`Cmd/Ctrl+K`、Diff & DAG） | Ratatui TUI（Tokyo Night 三栏工作台） |
+| :---: | :---: |
+| <img src="docs/assets/gui-preview.png" alt="Web GUI Studio" width="100%"/> | <img src="docs/assets/tui-preview.png" alt="Ratatui TUI" width="100%"/> |
 
----
+## TxBench 10 任务实测对比
 
-## 系统架构
+| 执行模式 | 成功率 | Prefix Cache 命中率 | 幻觉逃逸率 (HER) | 回滚成本 | DPO 对比样本 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Linear ReAct（单分支） | `0.0%` (0/10) | `63.75%` | `100.0%` | `$0.0000` | `0` |
+| **TxAct v0.6（3 分支 CoW）** | **`100.0%` (10/10)** | **`93.75%`** | **`0.0%`** | **`$0.0011`** | **`20`** |
 
-<p align="center">
-  <img src="docs/assets/architecture.svg" alt="TxAct 系统架构图" width="100%" />
-</p>
+## 常用开发指令（`Makefile`）
 
----
-
-## TxBench 实测对比
-
-<p align="center">
-  <img src="docs/assets/benchmark.png" alt="TxBench 对比图表" width="96%" />
-</p>
-
-| 运行模式 | 通过率（5 轮） | Prefix Cache 命中率 | 幻觉逃逸率 (HER) | 导出对比样本 |
-| --- | :---: | :---: | :---: | :---: |
-| Linear ReAct (单分支) | 0 / 5 | 63.75% | 100.0% | 0 |
-| **TxAct v0.3 (3 分支 CoW)** | **5 / 5** | **93.75%** | **0.0%** | **10** |
-
----
-
-## 与主流 Agent 框架的差异
-
-| 维度 | Codex CLI / OpenCode | Orca ADE | Claude Code | **TxAct** |
-| --- | --- | --- | --- | --- |
-| 执行抽象 | 线性循环 + `/undo` | 多 Git Worktree 并发 | 线性循环 + Subagent | **MVCC 因果事务图** |
-| 回滚机制 | 事后手动撤销 | 人工对比 Diff 丢弃 | 上下文重述恢复 | **门禁驱动 `O(1)` 原子中止** |
-| 缓存卫生 | 单会话前缀缓存 | 多独立会话分别计费 | 显式断点标记 | **仅已提交增量进入前缀** |
-| 异构路由 | 手动选单模型 | 手动扇出多 CLI | 单厂商模型族 | **本地 GPU 试探 → 校验升级云端** |
-| 自进化闭环 | 无内置蒸馏 | 无偏好样本导出 | 自动记忆笔记 | **自动导出 DPO/LoRA JSONL** |
-
----
-
-## 开源路线图
-
-- [x] **v0.1** — 最小 MVCC 因果图、契约门禁与对比轨迹导出
-- [x] **v0.2** — 3-way 合并、Git Worktree 适配、三层门禁、MCP 插件、TUI/GUI 与 TxBench
-- [x] **v0.3** — 高颜值视觉资产（头图、架构 SVG、TxBench 图、GIF & MP4 演示）与双语 README
-- [ ] **v0.4** — 真实 Git Worktree 并发执行器 + `4×RTX 4090` 一键 LoRA 夜间蒸馏脚本
-- [ ] **v0.5** — 对接 OpenCode / Claude Code / Codex CLI 的 MCP 桥接插件与公开排行榜
-
-欢迎阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [SECURITY.md](SECURITY.md)，本项目采用 [Apache-2.0](LICENSE) 许可。
+- `make test` — 运行全部 26 项 Python 单元与 Git Worktree 集成测试
+- `make run-sample` — 运行内置临时 Git 仓库自动修复演示
+- `make gui` — 启动本地 Studio Web GUI（`http://127.0.0.1:8765`）
+- `make tui` — 启动 Python `curses` 终端界面
+- `make bench` — 运行 10 任务 TxBench 基准测试
+- `make rust` — 在 `txact-rs/` 执行 `cargo check` 与 `cargo test`

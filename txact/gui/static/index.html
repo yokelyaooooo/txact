@@ -3,147 +3,227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TxAct v0.2 — Transactional Speculative Execution GUI</title>
+<title>TxAct v0.5 Studio — Linear-Grade Agent Workbench</title>
 <style>
 :root {
-  --bg: #0f1115; --card: #171a21; --line: #272c37; --fg: #e8ecf2; --muted: #98a2b3;
-  --accent: #4c8dff; --ok: #22c55e; --bad: #ef4444; --warn: #f59e0b;
+  --bg: #0b0d14; --panel: #111520; --panel-2: #171c2b; --line: rgba(148,163,184,.16);
+  --fg: #edf2f7; --muted: #8b98b0; --accent: #7aa2f7; --ok: #9ece6a; --bad: #f7768e; --warn: #e0af68;
+  --diff-add: rgba(158,206,106,.14); --diff-del: rgba(247,118,142,.15);
 }
 [data-theme="light"] {
-  --bg: #f6f7f9; --card: #ffffff; --line: #e2e6ed; --fg: #111827; --muted: #5b6472;
-  --accent: #2563eb; --ok: #15803d; --bad: #b91c1c; --warn: #b45309;
+  --bg: #f6f8fb; --panel: #ffffff; --panel-2: #f1f4f9; --line: rgba(15,23,42,.12);
+  --fg: #0f172a; --muted: #526074; --accent: #2563eb; --ok: #15803d; --bad: #dc2626; --warn: #b45309;
+  --diff-add: rgba(21,128,61,.11); --diff-del: rgba(220,38,38,.11);
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); }
-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
-h1 { margin: 0; font-size: 16px; font-weight: 600; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 18px 20px; display: grid; gap: 14px; }
-.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-button, select, input {
-  background: var(--card); color: var(--fg); border: 1px solid var(--line);
-  border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer;
-}
-button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.kpi-val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.kpi-lbl { font-size: 12px; color: var(--muted); }
-.grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
-@media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
-svg { width: 100%; height: 260px; display: block; }
-pre { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; font-size: 12px; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
-.bad { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+body { margin: 0; font: 13.5px/1.48 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+header { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+.dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.pill { padding: 3px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill strong { color: var(--fg); font-weight: 600; }
+.hdr-right { display: flex; align-items: center; gap: 8px; }
+button, select, input { background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+button.primary { background: var(--accent); color: #09101f; border-color: var(--accent); font-weight: 600; }
+button:hover { filter: brightness(1.08); }
+.studio { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1.2fr) minmax(0, 1fr); }
+.col { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--panel); }
+.col:last-child { border-right: 0; }
+.pane-hdr { padding: 10px 14px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; }
+.tree-file { padding: 6px 8px; border-radius: 7px; font-family: ui-monospace, monospace; font-size: 12.5px; }
+.tree-file:hover { background: var(--panel-2); }
+.sym { padding: 2px 0 2px 16px; font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+.msg { padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; background: var(--panel-2); border: 1px solid var(--line); }
+.msg.user { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.slash-bar { display: flex; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--panel); }
+.slash-bar input { flex: 1; cursor: text; font-family: ui-monospace, monospace; }
+.diff-box { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; line-height: 1.5; background: var(--bg); border-radius: 8px; border: 1px solid var(--line); padding: 8px 10px; white-space: pre-wrap; max-height: 220px; overflow: auto; }
+.diff-add { background: var(--diff-add); color: var(--ok); display: block; }
+.diff-del { background: var(--diff-del); color: var(--bad); display: block; }
+svg.dag { width: 100%; height: 220px; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+@keyframes pulseRing { 0%,100% { r: 21; opacity: .75; } 50% { r: 25; opacity: .2; } }
+.head-pulse { animation: pulseRing 2s ease-in-out infinite; }
+.gate-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
+.badge { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.badge.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.badge.bad { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.palette-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-start; justify-content: center; padding-top: 14vh; z-index: 50; }
+.palette { width: min(520px, 92vw); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+.palette input { width: 100%; font-size: 14px; padding: 9px 12px; cursor: text; margin-bottom: 8px; }
+.cmd-item { padding: 7px 10px; border-radius: 8px; cursor: pointer; font-family: ui-monospace, monospace; font-size: 12.5px; }
+.cmd-item:hover { background: var(--panel-2); color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
 </style>
 </head>
 <body>
 <header>
-  <h1>TxAct v0.2 · Causal Transaction Graph GUI</h1>
-  <div class="controls">
-    <button id="themeBtn">Toggle Theme</button>
-    <a href="/api/export-dpo" style="color:var(--accent);text-decoration:none;font-size:13px;">Export DPO JSONL</a>
+  <div class="brand">
+    <span class="dot-live"></span>
+    <span>TxAct v0.5 Studio</span>
+    <span class="pill">HEAD: <strong id="headPill">tx_root</strong></span>
+    <span class="pill">Cache Hit: <strong id="cachePill">0.0%</strong></span>
+    <span class="pill">HER: <strong id="herPill">0.0%</strong></span>
+  </div>
+  <div class="hdr-right">
+    <select id="permSel" title="Permission Mode">
+      <option value="auto">Mode: Auto</option>
+      <option value="ask">Mode: Ask</option>
+      <option value="deny">Mode: Deny</option>
+    </select>
+    <button id="paletteBtn">⌘K Palette</button>
+    <button class="primary" id="raceBtn">▶ Race 3 Branches</button>
+    <button id="undoBtn">↩ Rollback</button>
+    <button id="benchBtn">TxBench</button>
+    <button id="themeBtn">◐</button>
   </div>
 </header>
-<main class="wrap">
-  <div class="card">
-    <div style="margin-bottom:8px;color:var(--muted)" id="taskText">Loading...</div>
-    <div class="controls">
-      <button class="primary" id="runBtn">Run 3-Branch Speculative Race</button>
-      <button id="rollbackBtn">Rollback HEAD</button>
-      <button id="resetBtn">Reset Graph</button>
-      <select id="tierSel">
-        <option value="local_mock">local_mock (offline)</option>
-        <option value="local_ollama">local_ollama</option>
-        <option value="local_vllm_4x4090">local_vllm_4x4090</option>
-        <option value="cloud_openai_compat">cloud_openai_compat</option>
-      </select>
-      <input id="modelInput" placeholder="model name" style="width:210px">
-      <button id="saveCfgBtn">Apply Backend</button>
-    </div>
-  </div>
 
-  <div class="kpis" id="kpis"></div>
+<div class="studio">
+  <aside class="col">
+    <div class="pane-hdr"><span>File Tree &amp; Repo Map</span><span id="fileCount">0</span></div>
+    <div class="scroll" id="repoMap"></div>
+    <div class="pane-hdr"><span>MCP Tools</span><span id="mcpCount">0</span></div>
+    <div style="padding:10px 14px;font-size:12px;color:var(--muted)" id="mcpList"></div>
+  </aside>
 
-  <div class="grid2">
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:14px">Causal DAG</h3>
-      <svg id="dagSvg" viewBox="0 0 640 260"></svg>
+  <section class="col">
+    <div class="pane-hdr"><span>Agent Stream &amp; Slash Commands</span><span>14 commands</span></div>
+    <div class="scroll" id="chatStream"></div>
+    <div class="pane-hdr"><span>Live Code Diff (HEAD vs Parent)</span></div>
+    <div style="padding:10px 14px;background:var(--panel)">
+      <div class="diff-box" id="diffBox">No changes yet. Run Race 3 Branches to inspect diff.</div>
     </div>
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:14px">Contrastive DPO Traces</h3>
-      <pre id="traceView">[]</pre>
+    <div class="slash-bar">
+      <input id="slashInput" placeholder="Try /map, /diff, /gate, /compact, /export-dpo, /help..." />
+      <button class="primary" id="sendSlash">Run</button>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <h3 style="margin:0 0 8px;font-size:14px">Transaction Nodes</h3>
-    <div id="nodeList" style="display:grid;gap:6px"></div>
+  <section class="col">
+    <div class="pane-hdr"><span>Causal Transaction DAG</span><span id="dagMeta">0 nodes</span></div>
+    <div class="scroll">
+      <svg class="dag" id="dagSvg" viewBox="0 0 420 220"></svg>
+      <div style="margin-top:12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Nodes &amp; 3-Tier Gates</div>
+      <div id="nodeList"></div>
+      <div id="benchWrap" style="margin-top:14px"></div>
+    </div>
+  </section>
+</div>
+
+<div class="palette-bg" id="paletteBg">
+  <div class="palette">
+    <input id="paletteFilter" placeholder="Run slash command..." />
+    <div id="paletteList"></div>
   </div>
-</main>
+</div>
+
 <script>
 const $ = (id) => document.getElementById(id);
-function render(data) {
-  $("taskText").textContent = "Task: " + data.task + "  |  HEAD: " + data.dag.head_id;
-  const m = data.metrics;
-  const kpis = [
-    ["Prefix Cache Hit", (m.prefix_cache_hit_ratio * 100).toFixed(2) + "%"],
-    ["Hallucination Escape", (m.hallucination_escape_rate * 100).toFixed(1) + "%"],
-    ["Committed / Aborted", m.committed_tx + " / " + m.aborted_tx],
-    ["Rollback Rate", (m.rollback_rate * 100).toFixed(1) + "%"],
-    ["Local Route Ratio", (data.router.local_routing_ratio * 100).toFixed(1) + "%"],
-    ["Total Cost", "$" + m.total_cost_usd.toFixed(5)]
-  ];
-  $("kpis").innerHTML = kpis.map(([l,v]) => `<div class="card"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`).join("");
-  $("modelInput").value = data.router.local_backend.model;
-  $("tierSel").value = data.router.local_backend.tier;
-  $("traceView").textContent = JSON.stringify(data.traces, null, 2);
+const COMMANDS = ["/plan","/diff","/undo","/branch","/merge","/gate","/test","/compact","/model","/mcp","/map","/session","/export-dpo","/help"];
 
+function render(data) {
+  $("headPill").textContent = data.dag.head_id;
+  $("cachePill").textContent = (data.metrics.prefix_cache_hit_ratio * 100).toFixed(2) + "%";
+  $("herPill").textContent = (data.metrics.hallucination_escape_rate * 100).toFixed(1) + "%";
+  $("permSel").value = data.permission_mode;
+
+  // Repo map
+  const files = Object.keys(data.repo_map || {});
+  $("fileCount").textContent = files.length;
+  $("repoMap").innerHTML = files.map(f => {
+    const syms = (data.repo_map[f] || []).map(s => `<div class="sym">${s.kind} ${s.name} :${s.line}</div>`).join("");
+    return `<div class="tree-file">📄 ${f}</div>${syms}`;
+  }).join("");
+
+  $("mcpCount").textContent = (data.mcp_tools || []).length;
+  $("mcpList").textContent = (data.mcp_tools || []).map(t => t.name).join(" · ") || "none";
+
+  // Chat stream
+  $("chatStream").innerHTML = (data.messages || []).map(m =>
+    `<div class="msg ${m.role}"><div style="font-size:11px;color:var(--muted);margin-bottom:2px">${m.role}</div>${m.content}</div>`
+  ).join("");
+  $("chatStream").scrollTop = $("chatStream").scrollHeight;
+
+  // Diff viewer
+  const diffKeys = Object.keys(data.diffs || {});
+  if (!diffKeys.length) {
+    $("diffBox").textContent = "HEAD matches parent snapshot (zero diff).";
+  } else {
+    $("diffBox").innerHTML = diffKeys.map(k => data.diffs[k].split("\n").map(line => {
+      if (line.startsWith("+") && !line.startsWith("+++")) return `<span class="diff-add">${line}</span>`;
+      if (line.startsWith("-") && !line.startsWith("---")) return `<span class="diff-del">${line}</span>`;
+      return line + "\n";
+    }).join("")).join("\n");
+  }
+
+  // SVG DAG
   const nodes = data.dag.nodes;
-  const pos = {};
-  const byDepth = {};
-  nodes.forEach((n) => { (byDepth[n.depth] ||= []).push(n); });
-  Object.keys(byDepth).forEach((d) => {
+  $("dagMeta").textContent = nodes.length + " nodes";
+  const byDepth = {}, pos = {};
+  nodes.forEach(n => { (byDepth[n.depth] ||= []).push(n); });
+  Object.keys(byDepth).forEach(d => {
     const arr = byDepth[d];
-    arr.forEach((n, i) => {
-      pos[n.node_id] = { x: 80 + Number(d) * 180, y: 130 + (i - (arr.length - 1) / 2) * 70 };
-    });
+    arr.forEach((n, i) => { pos[n.node_id] = { x: 64 + Number(d) * 145, y: 110 + (i - (arr.length - 1) / 2) * 58 }; });
   });
   let svg = "";
-  data.dag.edges.forEach((e) => {
+  data.dag.edges.forEach(e => {
     const a = pos[e.source], b = pos[e.target];
-    if (a && b) svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--muted)" stroke-width="1.5"/>`;
+    if (a && b) svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--muted)" stroke-width="1.5" stroke-opacity=".6"/>`;
   });
-  nodes.forEach((n) => {
+  nodes.forEach(n => {
     const p = pos[n.node_id];
-    const fill = n.status === "committed" ? "var(--ok)" : "var(--bad)";
-    const ring = n.node_id === data.dag.head_id ? `stroke="var(--accent)" stroke-width="3"` : "";
-    svg += `<g><circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" fill-opacity="0.22" ${ring}/>`;
-    svg += `<text x="${p.x}" y="${p.y+4}" text-anchor="middle" fill="var(--fg)" font-size="11">${n.node_id.slice(0,7)}</text></g>`;
+    const col = n.status === "committed" ? "var(--ok)" : "var(--bad)";
+    const pulse = n.node_id === data.dag.head_id ? `<circle cx="${p.x}" cy="${p.y}" r="22" fill="none" stroke="var(--accent)" stroke-width="2" class="head-pulse"/>` : "";
+    svg += `<g>${pulse}<circle cx="${p.x}" cy="${p.y}" r="16" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="1.6"/>
+      <text x="${p.x}" y="${p.y+4}" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-family="monospace">${n.node_id.slice(-4)}</text></g>`;
   });
   $("dagSvg").innerHTML = svg;
 
-  $("nodeList").innerHTML = nodes.map((n) => {
-    const cls = n.status === "committed" ? "ok" : "bad";
-    return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)">
-      <span><b>${n.node_id}</b> · ${n.label} <span style="color:var(--muted)">(${n.model_tier})</span></span>
-      <span class="badge ${cls}">${n.status} ${n.score !== null ? "· " + n.score.toFixed(2) : ""}</span>
-    </div>`;
-  }).join("");
+  $("nodeList").innerHTML = nodes.map(n =>
+    `<div class="gate-row"><span><b>${n.node_id}</b> · ${n.label}</span><span class="badge ${n.status==='committed'?'ok':'bad'}">${n.status}${n.score!==null?' '+n.score.toFixed(2):''}</span></div>`
+  ).join("");
+
+  if (data.last_bench) {
+    const r = data.last_bench.rows;
+    $("benchWrap").innerHTML = `<div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">TxBench (10 Tasks)</div>
+      <table><thead><tr><th>Mode</th><th>Pass</th><th>Cache</th><th>HER</th></tr></thead><tbody>
+      ${r.map(x => `<tr><td>${x.mode}</td><td>${(x.success_rate*100).toFixed(0)}%</td><td>${(x.prefix_cache_hit_ratio*100).toFixed(1)}%</td><td>${(x.hallucination_escape_rate*100).toFixed(1)}%</td></tr>`).join("")}
+      </tbody></table>`;
+  }
 }
-async function call(path, method="GET", body=null) {
+
+async function api(path, method="GET", body=null) {
   const res = await fetch(path, { method, headers: body ? {"Content-Type":"application/json"} : {}, body: body ? JSON.stringify(body) : null });
   render(await res.json());
 }
-$("runBtn").onclick = () => call("/api/run", "POST", {branches: 3});
-$("rollbackBtn").onclick = () => call("/api/rollback", "POST", {});
-$("resetBtn").onclick = () => call("/api/reset", "POST", {});
-$("saveCfgBtn").onclick = () => call("/api/config", "POST", {tier: $("tierSel").value, model: $("modelInput").value});
-$("themeBtn").onclick = () => {
-  const root = document.documentElement;
-  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-};
-call("/api/state");
+function openPalette(show) {
+  $("paletteBg").style.display = show ? "flex" : "none";
+  if (show) { $("paletteFilter").value = ""; drawPalette(""); $("paletteFilter").focus(); }
+}
+function drawPalette(q) {
+  $("paletteList").innerHTML = COMMANDS.filter(c => c.includes(q)).map(c => `<div class="cmd-item" data-cmd="${c}">${c}</div>`).join("");
+  document.querySelectorAll(".cmd-item").forEach(el => {
+    el.onclick = () => { openPalette(false); api("/api/slash", "POST", {command: el.dataset.cmd}); };
+  });
+}
+
+$("raceBtn").onclick = () => api("/api/run", "POST", {branches: 3});
+$("undoBtn").onclick = () => api("/api/rollback", "POST", {});
+$("benchBtn").onclick = () => api("/api/bench", "POST", {iterations: 1});
+$("permSel").onchange = (e) => api("/api/permission", "POST", {mode: e.target.value});
+$("themeBtn").onclick = () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
+$("sendSlash").onclick = () => { const v = $("slashInput").value.trim(); if (v) { api("/api/slash", "POST", {command: v}); $("slashInput").value = ""; } };
+$("slashInput").onkeydown = (e) => { if (e.key === "Enter") $("sendSlash").click(); };
+$("paletteBtn").onclick = () => openPalette(true);
+$("paletteBg").onclick = (e) => { if (e.target === $("paletteBg")) openPalette(false); };
+$("paletteFilter").oninput = (e) => drawPalette(e.target.value);
+window.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(true); }
+  if (e.key === "Escape") openPalette(false);
+});
+api("/api/state");
 </script>
 </body>
 </html>

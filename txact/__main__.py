@@ -1,4 +1,4 @@
-"""Unified CLI entrypoint for TxAct v0.2: demo, tui, gui, bench, export-dpo."""
+"""Unified CLI entrypoint for TxAct v0.6: demo, run, tui, gui, bench, export-dpo."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from .bench import run_benchmark
+from .core import ReActTxLoop, run_sample_fix_demo
 from .demo_scenarios import create_demo_session
 from .gui.server import serve_gui
 from .tui import run_tui
@@ -17,12 +18,18 @@ from .tui import run_tui
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="txact",
-        description="TxAct v0.2 — Transactional Speculative Execution Runtime for LLM Agents",
+        description="TxAct v0.6 — Transactional Speculative Execution Runtime for LLM Agents",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_demo = sub.add_parser("demo", help="Run offline 3-branch speculative auth-fix demo")
     p_demo.add_argument("--json", action="store_true", help="Output JSON telemetry")
+
+    p_run = sub.add_parser("run", help="Run end-to-end ReAct-Tx loop with Git Worktree isolation")
+    p_run.add_argument("--task", default="", help="Task description to run")
+    p_run.add_argument("--repo", default=".", help="Target repository directory")
+    p_run.add_argument("--branches", type=int, default=3, help="Speculative branch count")
+    p_run.add_argument("--sample-fix", action="store_true", help="Run built-in temporary Git repo bug-fix demo")
 
     p_tui = sub.add_parser("tui", help="Launch interactive terminal UI")
     p_tui.add_argument("--headless", action="store_true", help="Print static snapshot and exit")
@@ -54,6 +61,24 @@ def main(argv: Optional[List[str]] = None) -> int:
             "contrastive_pairs_exported": len(pairs),
         }
         print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "run":
+        if args.sample_fix or not args.task:
+            res = run_sample_fix_demo()
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0
+        _, runtime, contract, router, exporter = create_demo_session()
+        loop = ReActTxLoop(repo_root=Path(args.repo))
+        res = loop.run_task(
+            task=args.task,
+            runtime=runtime,
+            contract=contract,
+            router=router,
+            exporter=exporter,
+            branches=max(1, args.branches),
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "tui":

@@ -1,4 +1,4 @@
-"""Live HTTP integration tests for TxAct v0.2 Web GUI REST/SSE server."""
+"""Live HTTP integration tests for TxAct v0.5 Studio Web GUI REST/SSE server."""
 
 from __future__ import annotations
 
@@ -39,17 +39,35 @@ class TestGuiApi(unittest.TestCase):
     def test_gui_html_and_full_api_lifecycle(self) -> None:
         status, html = self._get("/")
         self.assertEqual(status, 200)
-        self.assertIn("TxAct v0.2", html)
+        self.assertIn("TxAct v0.5 Studio", html)
 
         status, raw = self._get("/api/state")
         self.assertEqual(status, 200)
-        st = json.loads(raw)
-        self.assertEqual(st["dag"]["head_id"], "tx_root")
+        self.assertEqual(json.loads(raw)["dag"]["head_id"], "tx_root")
 
         status, run_res = self._post("/api/run", {"branches": 3})
         self.assertEqual(status, 200)
         self.assertIsNotNone(run_res["last_winner"])
-        self.assertEqual(len(run_res["traces"]), 2)
+
+        status, slash_res = self._post("/api/slash", {"command": "/map"})
+        self.assertEqual(status, 200)
+        self.assertTrue(slash_res["slash_result"]["ok"])
+
+        status, perm_res = self._post("/api/permission", {"mode": "ask"})
+        self.assertEqual(status, 200)
+        self.assertEqual(perm_res["permission_mode"], "ask")
+
+        status, map_raw = self._get("/api/map")
+        self.assertEqual(status, 200)
+        self.assertIn("auth.py", json.loads(map_raw))
+
+        status, diff_raw = self._get("/api/diff")
+        self.assertEqual(status, 200)
+        self.assertIn("auth.py", json.loads(diff_raw))
+
+        status, bench_res = self._post("/api/bench", {"iterations": 1})
+        self.assertEqual(status, 200)
+        self.assertEqual(bench_res["last_bench"]["num_tasks"], 10)
 
         status, sse = self._get("/api/events")
         self.assertEqual(status, 200)

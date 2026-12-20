@@ -42,7 +42,13 @@ _SECRET_PATTERNS = [
     re.compile(r"(?i)(api[_-]?key|secret[_-]?key|password)\s*=\s*['\"][^'\"]{6,}['\"]"),
     re.compile(r"\bsk-[A-Za-z0-9]{16,}\b"),
 ]
-_DANGEROUS_CALLS = ("eval(", "exec(", "os.system(", "subprocess.Popen(", "shutil.rmtree(")
+_DANGEROUS_PATTERNS = [
+    ("eval(", re.compile(r"(?<![A-Za-z0-9_.])eval\s*\(")),
+    ("exec(", re.compile(r"(?<![A-Za-z0-9_.])exec\s*\(")),
+    ("os.system(", re.compile(r"\bos\.system\s*\(")),
+    ("subprocess.Popen(", re.compile(r"\bsubprocess\.Popen\s*\(")),
+    ("shutil.rmtree(", re.compile(r"\bshutil\.rmtree\s*\(")),
+]
 
 
 def check_syntax_tier(snapshot: StateSnapshot) -> List[GateCheck]:
@@ -75,7 +81,7 @@ def check_policy_tier(snapshot: StateSnapshot, allow_dangerous: bool = False) ->
             )
         )
         if not allow_dangerous:
-            bad_calls = [c for c in _DANGEROUS_CALLS if c in content]
+            bad_calls = [label for label, pat in _DANGEROUS_PATTERNS if pat.search(content)]
             results.append(
                 GateCheck(
                     tier="policy",

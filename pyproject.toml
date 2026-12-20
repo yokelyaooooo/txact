@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "txact"
-version = "0.2.0"
+version = "0.6.0"
 description = "Transactional Speculative Execution Runtime for LLM Agents — Branch, Verify, Distill."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
-authors = [{ name = "TxAct Contributors" }]
-keywords = ["llm", "agents", "mvcc", "speculative-execution", "dpo", "mcp", "coding-agent"]
+authors = [{ name = "yokelyaooooo", email = "2521800398@qq.com" }]
+keywords = ["llm", "agents", "mvcc", "git-worktree", "speculative-execution", "dpo", "mcp", "coding-agent", "rust", "ratatui"]
 dependencies = []
 
 [project.optional-dependencies]

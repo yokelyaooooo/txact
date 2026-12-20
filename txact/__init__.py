@@ -1,4 +1,4 @@
-"""TxAct v0.2: Transactional Speculative Execution Runtime for LLM Agents."""
+"""TxAct v0.4: Transactional Speculative Execution Runtime for LLM Agents."""
 
 from .core import (
     ActionSpec,
@@ -28,8 +28,9 @@ from .core import (
     check_policy_tier,
     check_syntax_tier,
 )
+from .providers import OpenAICompatibleProvider, RetryPolicy, extract_json_payload, load_provider_config
 
-__version__ = "0.2.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "__version__",
@@ -50,6 +51,8 @@ __all__ = [
     "ModelBackend",
     "ModelTier",
     "OpenAICompatBackend",
+    "OpenAICompatibleProvider",
+    "RetryPolicy",
     "StateSnapshot",
     "TrajectoryExporter",
     "TxNode",
@@ -59,4 +62,6 @@ __all__ = [
     "build_three_tier_contract",
     "check_policy_tier",
     "check_syntax_tier",
+    "extract_json_payload",
+    "load_provider_config",
 ]
