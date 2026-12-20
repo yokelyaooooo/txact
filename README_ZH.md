@@ -2,7 +2,7 @@
 
 <img src="docs/assets/hero-banner.svg" alt="TxAct Banner" width="100%"/>
 
-# TxAct v0.6 — 面向 LLM Agent 的事务级推测执行运行时
+# TxAct v0.7 · Liquid Glass Edition — 面向 LLM Agent 的事务级推测执行运行时
 
 **分支推测、三层契约门禁、原子提交或零残留回滚 —— 自动导出 DPO 对比样本。**
 
@@ -16,7 +16,7 @@
 
 </div>
 
-<img src="docs/assets/v06-architecture.png" alt="TxAct v0.6 Production Architecture" width="100%"/>
+<img src="docs/assets/v06-architecture.png" alt="TxAct v0.7 · Liquid Glass Edition Production Architecture" width="100%"/>
 
 ## v0.6 核心升级
 
@@ -46,16 +46,16 @@ cd txact-rs && cargo build --release && cargo run -p txact-tui
 
 ## 界面预览
 
-| Web GUI Studio（深浅色、`Cmd/Ctrl+K`、Diff & DAG） | Ratatui TUI（Tokyo Night 三栏工作台） |
+| 液态玻璃 · 浅色磨砂（默认） | 液态玻璃 · 深色曜石 |
 | :---: | :---: |
-| <img src="docs/assets/gui-preview.png" alt="Web GUI Studio" width="100%"/> | <img src="docs/assets/tui-preview.png" alt="Ratatui TUI" width="100%"/> |
+| <img src="docs/assets/gui-liquid-glass-light.png" alt="TxAct 液态玻璃浅色" width="100%"/> | <img src="docs/assets/gui-liquid-glass-dark.png" alt="TxAct 液态玻璃深色" width="100%"/> |
 
 ## TxBench 10 任务实测对比
 
 | 执行模式 | 成功率 | Prefix Cache 命中率 | 幻觉逃逸率 (HER) | 回滚成本 | DPO 对比样本 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Linear ReAct（单分支） | `0.0%` (0/10) | `63.75%` | `100.0%` | `$0.0000` | `0` |
-| **TxAct v0.6（3 分支 CoW）** | **`100.0%` (10/10)** | **`93.75%`** | **`0.0%`** | **`$0.0011`** | **`20`** |
+| **TxAct v0.7 · Liquid Glass Edition（3 分支 CoW）** | **`100.0%` (10/10)** | **`93.75%`** | **`0.0%`** | **`$0.0011`** | **`20`** |
 
 ## 常用开发指令（`Makefile`）
 

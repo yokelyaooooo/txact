@@ -39,7 +39,7 @@ class TestGuiApi(unittest.TestCase):
     def test_gui_html_and_full_api_lifecycle(self) -> None:
         status, html = self._get("/")
         self.assertEqual(status, 200)
-        self.assertIn("TxAct v0.5 Studio", html)
+        self.assertIn("Liquid Glass Studio", html)
 
         status, raw = self._get("/api/state")
         self.assertEqual(status, 200)

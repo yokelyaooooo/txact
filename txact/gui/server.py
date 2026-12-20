@@ -286,7 +286,7 @@ def create_server(host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPSer
 
 def serve_gui(host: str = "127.0.0.1", port: int = 8765) -> None:
     server = create_server(host, port)
-    print(f"TxAct v0.6 Studio GUI running at http://{host}:{port}")
+    print(f"TxAct v0.7 Liquid Glass Studio running at http://{host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -2,7 +2,7 @@
 
 <img src="docs/assets/hero-banner.svg" alt="TxAct Banner" width="100%"/>
 
-# TxAct v0.6 — Transactional Speculative Execution Runtime for LLM Agents
+# TxAct v0.7 · Liquid Glass Edition — Transactional Speculative Execution Runtime for LLM Agents
 
 **Branch, Verify, Commit or Rollback with Zero Residue — plus Auto-DPO Distillation.**
 
@@ -16,7 +16,7 @@
 
 </div>
 
-<img src="docs/assets/v06-architecture.png" alt="TxAct v0.6 Production Architecture" width="100%"/>
+<img src="docs/assets/v06-architecture.png" alt="TxAct v0.7 · Liquid Glass Edition Production Architecture" width="100%"/>
 
 ## What's New in v0.6
 
@@ -46,16 +46,16 @@ cd txact-rs && cargo build --release && cargo run -p txact-tui
 
 ## Studio Web GUI & TUI Previews
 
-| Web GUI Studio (Dark/Light, `Cmd/Ctrl+K`, Diff & DAG) | Ratatui TUI (Tokyo Night 3-Pane Workbench) |
+| Liquid Glass · Light Frosted (Default) | Liquid Glass · Dark Obsidian |
 | :---: | :---: |
-| <img src="docs/assets/gui-preview.png" alt="Web GUI Studio" width="100%"/> | <img src="docs/assets/tui-preview.png" alt="Ratatui TUI" width="100%"/> |
+| <img src="docs/assets/gui-liquid-glass-light.png" alt="TxAct Liquid Glass Light" width="100%"/> | <img src="docs/assets/gui-liquid-glass-dark.png" alt="TxAct Liquid Glass Dark" width="100%"/> |
 
 ## TxBench (10 Reproducible Tasks)
 
 | Execution Mode | Success Rate | Prefix Cache Hit | Hallucination Escape Rate | Rollback Cost | DPO Pairs |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Linear ReAct (1-branch) | `0.0%` (0/10) | `63.75%` | `100.0%` | `$0.0000` | `0` |
-| **TxAct v0.6 (3-branch CoW)** | **`100.0%` (10/10)** | **`93.75%`** | **`0.0%`** | **`$0.0011`** | **`20`** |
+| **TxAct v0.7 · Liquid Glass Edition (3-branch CoW)** | **`100.0%` (10/10)** | **`93.75%`** | **`0.0%`** | **`$0.0011`** | **`20`** |
 
 ## Key Commands (`Makefile`)
 
